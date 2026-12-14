@@ -319,7 +319,8 @@ namespace MDPlayer
 
             if (this.NumberOfOutputChannels > 0)
             {
-                int read = sourceStream.Read(waveBuffer, 0, waveBuffer.Length);
+                //int read = sourceStream.Read(waveBuffer, 0, waveBuffer.Length);
+                int read = sourceStream.Read(waveBuffer);
                 if (read < waveBuffer.Length)
                 {
                     // we have reached the end of the input data - clear out the end

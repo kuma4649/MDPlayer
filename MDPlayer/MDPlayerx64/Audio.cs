@@ -3533,7 +3533,7 @@ namespace MDPlayer
 
                     var bufferedWaveProvider = new BufferedWaveProvider(new WaveFormat(frame.SampleRate, 16, frame.ChannelMode == ChannelMode.Mono ? 1 : 2))
                     {
-                        BufferDuration = TimeSpan.FromSeconds(20),
+                        //BufferDuration = TimeSpan.FromSeconds(20),
                         DiscardOnBufferOverflow = true
                     };
 
@@ -3782,7 +3782,7 @@ namespace MDPlayer
 
                     var bufferedWaveProvider_mp3 = new BufferedWaveProvider(new WaveFormat(frame.SampleRate, 16, frame.ChannelMode == ChannelMode.Mono ? 1 : 2))
                     {
-                        BufferDuration = TimeSpan.FromSeconds(20),
+                        //BufferDuration = TimeSpan.FromSeconds(20),
                         DiscardOnBufferOverflow = true
                     };
 
@@ -11388,9 +11388,11 @@ namespace MDPlayer
                     //Stopped = true;
                 }
                 return NaudioRead(buffer, offset, sampleCount);
+                //return NaudioRead(buffer);
             }
 
             int cnt = TrdVgmVirtualMainFunction(buffer, offset, sampleCount);
+            //int cnt = TrdVgmVirtualMainFunction(buffer);
 
             if (Setting.midiKbd.UseMIDIKeyboard)
             {
@@ -11410,7 +11412,11 @@ namespace MDPlayer
 
         private static int TrdVgmVirtualMainFunction(short[] buffer, int offset, int sampleCount)
         {
-            if (buffer == null || buffer.Length < 1 || sampleCount == 0) return 0;
+            if(buffer.Length < 1) return 0;
+            //int sampleCount = buffer.Length;
+            //int offset = 0;
+            if (sampleCount == 0) return 0;
+
             if (DriverVirtual == null)
             {
                 for (int d = offset; d < offset + sampleCount; d++) buffer[d] = 0;
@@ -11636,8 +11642,8 @@ namespace MDPlayer
 
                 int cnt = (int)(count * 2 * speed);
                 naudioSrcbuffer = Ensure(naudioSrcbuffer, cnt);
-                int read = wfcp.Read(naudioSrcbuffer, 0, cnt);
-                
+                //int read = wfcp.Read(naudioSrcbuffer, 0, cnt);
+                int read = wfcp.Read(    naudioSrcbuffer.AsSpan(0, cnt));
 
                 //データを最後まで演奏したら3回空ループ後、演奏停止する
                 if (read <= 0)

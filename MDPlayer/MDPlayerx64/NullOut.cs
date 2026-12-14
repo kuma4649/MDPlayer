@@ -95,7 +95,8 @@ namespace MDPlayer
 
             while (!reqStop)
             {
-                wP.Read(buf, 0, 4000);
+                //wP.Read(buf, 0, 4000);
+                wP.Read(buf);
             }
 
             pbState = PlaybackState.Stopped;

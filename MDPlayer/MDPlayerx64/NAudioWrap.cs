@@ -8,6 +8,7 @@ namespace MDPlayer
     {
 
         public delegate int naudioCallBack(short[] buffer, int offset, int sampleCount);
+        //public delegate int naudioCallBack(Span<short> buffer);
         public event EventHandler<StoppedEventArgs> PlaybackStopped;
 
         private WaveOutEvent waveOut;
@@ -64,7 +65,8 @@ namespace MDPlayer
                     case 0:
                         waveOut = new WaveOutEvent();
                         waveOut.DeviceNumber = 0;
-                        waveOut.DesiredLatency = setting.outputDevice.Latency;
+                        //waveOut.DesiredLatency = setting.outputDevice.Latency;
+                        waveOut.BufferMilliseconds = setting.outputDevice.Latency;
                         for (int i = 0; i < WaveOut.DeviceCount; i++)
                         {
                             if (setting.outputDevice.WaveOutDeviceName == WaveOut.GetCapabilities(i).ProductName)
@@ -284,9 +286,22 @@ namespace MDPlayer
             {
             }
 
-            public override int Read(short[] buffer, int offset, int count)
+            ////public override int Read(short[] buffer, int offset, int count)
+            //public override int Read(Span<short> buffer)
+            //{
+            //    //return callBack(buffer, offset, count);
+            //    return callBack(buffer);
+            //}
+
+            public override int Read(Span<short> buffer)
             {
-                return callBack(buffer, offset, count);
+                short[] work = new short[buffer.Length];
+
+                int ret = callBack(work, 0, work.Length);
+
+                work.AsSpan(0, ret).CopyTo(buffer);
+
+                return ret;
             }
 
         }
@@ -334,7 +349,7 @@ namespace MDPlayer
 
 
 
-        private long dmySamplePos;
+        private Asio64Bit dmySamplePos;
         private Asio64Bit dmyTimeStamp = new();
         private long vSamplePos;
         private long vLatestSampleCount;
@@ -343,8 +358,9 @@ namespace MDPlayer
 
         private void GetNowSamplePosition(out long samplePos)
         {
-            myAsioOut.basicDriver.GetSamplePosition(out dmySamplePos, ref dmyTimeStamp);
-            samplePos = (dmySamplePos / 0x1_0000_0000);
+            myAsioOut.basicDriver.GetSamplePosition(out dmySamplePos, out dmyTimeStamp);
+            //samplePos = (dmySamplePos / 0x1_0000_0000);
+            samplePos = dmySamplePos.hi;
             ////timeStamp = ((long)dmyTimeStamp.hi << 32) | (long)dmyTimeStamp.lo;
             //timeStamp = (long)dmyTimeStamp.hi;
         }
@@ -353,7 +369,8 @@ namespace MDPlayer
         {
             if (myAsioOut == null) return;
             GetNowSamplePosition(out vSamplePos);
-            vSamplePos = (dmySamplePos / 0x1_0000_0000);
+            //vSamplePos = (dmySamplePos / 0x1_0000_0000);
+            vSamplePos = dmySamplePos.hi;
             vLatestSampleCount = sampleCount / 2;
         }
 
